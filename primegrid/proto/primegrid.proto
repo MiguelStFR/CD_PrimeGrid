@@ -24,7 +24,7 @@ enum Code {
 message Empty {}
 message StatusQuery { bool local_only = 1; }
 message Leader { uint64 node_id = 1; string endpoint = 2; }
-message Ack { Code code = 1; Leader leader = 2; string message = 3; }
+message Ack { Code code = 1; Leader leader = 2; string message = 3; string job_id = 4; string state = 5; }
 message StartRequest {
   uint64 start = 1;
   uint64 end = 2;
@@ -36,6 +36,8 @@ message Job {
   StartRequest spec = 2;
   double created_at = 3;
   uint64 leader_id = 4;
+  string state = 5;
+  double duration_sec = 6;
 }
 message JobReply { Code code = 1; Leader leader = 2; string job_id = 3; }
 message Status {

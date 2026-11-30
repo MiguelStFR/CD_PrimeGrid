@@ -1,0 +1,18 @@
+{"time": "2026-11-28T22:04:36.292997+00:00", "node_id": 1, "event": "node_started", "endpoint": "127.0.0.1:50970"}
+{"time": "2026-11-28T22:04:36.293596+00:00", "node_id": 1, "event": "election_started"}
+{"time": "2026-11-28T22:04:36.328607+00:00", "node_id": 1, "event": "coordinator", "leader_id": 3}
+{"time": "2026-11-28T22:04:37.056658+00:00", "node_id": 1, "event": "job_synced", "job_id": "bd9db547-2fd3-4ece-a14c-126bbe2543a8"}
+{"time": "2026-11-28T22:04:37.171142+00:00", "node_id": 1, "event": "chunk_started", "job_id": "bd9db547-2fd3-4ece-a14c-126bbe2543a8", "chunk_id": 2}
+{"time": "2026-11-28T22:04:38.588158+00:00", "node_id": 1, "event": "result_persisted", "job_id": "bd9db547-2fd3-4ece-a14c-126bbe2543a8", "chunk_id": 2}
+{"time": "2026-11-28T22:04:38.616310+00:00", "node_id": 1, "event": "result_ack", "job_id": "bd9db547-2fd3-4ece-a14c-126bbe2543a8", "chunk_id": 2}
+{"time": "2026-11-28T22:04:38.787681+00:00", "node_id": 1, "event": "job_synced", "job_id": "f75877dd-6ef3-477f-9265-f853b15118e5"}
+{"time": "2026-11-28T22:04:38.867824+00:00", "node_id": 1, "event": "chunk_started", "job_id": "f75877dd-6ef3-477f-9265-f853b15118e5", "chunk_id": 2}
+{"time": "2026-11-28T22:04:38.888786+00:00", "node_id": 1, "event": "result_persisted", "job_id": "f75877dd-6ef3-477f-9265-f853b15118e5", "chunk_id": 2}
+{"time": "2026-11-28T22:04:38.925913+00:00", "node_id": 1, "event": "result_ack", "job_id": "f75877dd-6ef3-477f-9265-f853b15118e5", "chunk_id": 2}
+{"time": "2026-11-28T22:04:39.038088+00:00", "node_id": 1, "event": "job_synced", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885"}
+{"time": "2026-11-28T22:04:39.058143+00:00", "node_id": 1, "event": "chunk_started", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885", "chunk_id": 0}
+{"time": "2026-11-28T22:04:39.073072+00:00", "node_id": 1, "event": "result_persisted", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885", "chunk_id": 0}
+{"time": "2026-11-28T22:04:39.094655+00:00", "node_id": 1, "event": "result_ack", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885", "chunk_id": 0}
+{"time": "2026-11-28T22:04:39.106216+00:00", "node_id": 1, "event": "chunk_started", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885", "chunk_id": 2}
+{"time": "2026-11-28T22:04:39.130064+00:00", "node_id": 1, "event": "result_persisted", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885", "chunk_id": 2}
+{"time": "2026-11-28T22:04:39.178802+00:00", "node_id": 1, "event": "result_ack", "job_id": "475ca9e5-f5de-433f-8848-8be48899a885", "chunk_id": 2}

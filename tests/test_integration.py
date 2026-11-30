@@ -48,7 +48,7 @@ async def wait_until(callback, timeout=25):
 
 
 class Cluster:
-    def __init__(self, path, size=2):
+    def __init__(self, path, size=2, timing=None):
         self.path = path
         self.ports = free_ports(size)
         self.endpoints = [f"127.0.0.1:{port}" for port in self.ports]
@@ -57,18 +57,27 @@ class Cluster:
         self.config.write_text(json.dumps({
             "nodes": [{"id": i + 1, "host": "127.0.0.1", "port": port} for i, port in enumerate(self.ports)],
             "data_dir": str(self.data),
+            **(timing or {}),
         }))
         self.client = RpcClient()
         self.processes = []
         self.logs = []
 
     def start(self, node_id):
-        log = (self.path / f"node_{node_id}.jsonl").open("w", encoding="utf-8")
+        log = (self.path / f"node_{node_id}.jsonl").open("a", encoding="utf-8")
         self.logs.append(log)
         env = {**os.environ, "PYTHONUNBUFFERED": "1"}
         process = subprocess.Popen([sys.executable, "-m", "primegrid", "node", "--config", str(self.config), "--id", str(node_id)],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
         self.processes.append(process)
+        return process
+
+    async def kill(self, process):
+        if sys.platform == "win32":
+            await asyncio.to_thread(subprocess.run, ["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True)
+        else:
+            process.kill()
+        await asyncio.to_thread(process.wait, timeout=10)
 
     async def ready(self, leader_id, active_nodes):
         async def check():

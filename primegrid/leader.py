@@ -1,5 +1,6 @@
 """Fila dinâmica e agregação puras, independentes de rede e SQLite."""
 
+from collections import deque
 from primegrid.models import JobSpec, Segment, SegmentResult, require_integer
 
 
@@ -11,6 +12,23 @@ class LeaderQueue:
         self.assigned: dict[int, int] = {}  # worker_id -> chunk_id
         self.completed: dict[int, SegmentResult] = {}
         self.prime_count = 0
+        self.deadlines: dict[int, float] = {}
+        self.pending: deque[int] = deque()
+
+    def renew(self, worker_id: int, chunk_id: int, now: float, lease_sec: float) -> None:
+        if self.assigned.get(worker_id) == chunk_id:
+            self.deadlines[worker_id] = now + lease_sec
+
+    def expire(self, now: float) -> list[int]:
+        expired = []
+        for worker_id, deadline in list(self.deadlines.items()):
+            if deadline <= now:
+                chunk_id = self.assigned.pop(worker_id)
+                del self.deadlines[worker_id]
+                if chunk_id not in self.completed:
+                    self.pending.append(chunk_id)
+                    expired.append(chunk_id)
+        return expired
 
     @property
     def done(self) -> bool:
@@ -23,9 +41,15 @@ class LeaderQueue:
         start = self.spec.start + chunk_id * self.spec.chunk_size
         return Segment(chunk_id, start, min(start + self.spec.chunk_size - 1, self.spec.end))
 
-    def request(self, worker_id: int) -> Segment | None:
+    def request(self, worker_id: int, now: float = 0, lease_sec: float = 30) -> Segment | None:
         if worker_id in self.assigned:
             return self.segment(self.assigned[worker_id])
+        while self.pending:
+            chunk_id = self.pending.popleft()
+            if chunk_id not in self.completed:
+                self.assigned[worker_id] = chunk_id
+                self.renew(worker_id, chunk_id, now, lease_sec)
+                return self.segment(chunk_id)
         while self.next_chunk in self.completed:
             self.next_chunk += 1
         if self.next_chunk >= self.total_chunks:
@@ -33,9 +57,10 @@ class LeaderQueue:
         chunk = self.segment(self.next_chunk)
         self.next_chunk += 1
         self.assigned[worker_id] = chunk.chunk_id
+        self.renew(worker_id, chunk.chunk_id, now, lease_sec)
         return chunk
 
-    def validate(self, worker_id: int, result: SegmentResult) -> None:
+    def validate(self, worker_id: int, result: SegmentResult, recovered: bool = False) -> None:
         segment = self.segment(result.chunk_id)
         require_integer("prime_count", result.prime_count)
         if result.prime_count > max(0, segment.end - max(segment.start, 2) + 1):
@@ -55,16 +80,19 @@ class LeaderQueue:
         if result.chunk_id in self.completed:
             if self.completed[result.chunk_id] != result:
                 raise ValueError("resultado duplicado conflitante")
-        elif self.assigned.get(worker_id) != result.chunk_id:
+        elif not recovered and self.assigned.get(worker_id) != result.chunk_id:
             raise ValueError("segmento não atribuído a este worker")
 
-    def accept(self, worker_id: int, result: SegmentResult) -> bool:
-        self.validate(worker_id, result)
+    def accept(self, worker_id: int, result: SegmentResult, recovered: bool = False) -> bool:
+        self.validate(worker_id, result, recovered)
         if result.chunk_id in self.completed:
             return False
         self.completed[result.chunk_id] = result
         self.prime_count += result.prime_count
-        self.assigned.pop(worker_id, None)
+        for owner, chunk_id in list(self.assigned.items()):
+            if chunk_id == result.chunk_id:
+                self.assigned.pop(owner)
+                self.deadlines.pop(owner, None)
         return True
 
     def primes(self) -> list[int]:

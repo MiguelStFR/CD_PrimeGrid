@@ -1,4 +1,4 @@
-"""Ciclo de vida e serviço grpc.aio da entrega funcional (Fase B)."""
+"""Ciclo de vida e serviço grpc.aio com recuperação local e entre peers."""
 
 import asyncio
 import time
@@ -17,12 +17,14 @@ from primegrid.proto import primegrid_pb2_grpc as rpc
 from primegrid.rpc import OPTIONS, RpcClient, job_message, job_record
 from primegrid.storage import Storage
 from primegrid.worker import worker_loop
+from primegrid.recovery import Recovery
 
 
-class Node(rpc.PrimeGridServicer):
-    def __init__(self, config: Config, node_id: int):
+class Node(Recovery, rpc.PrimeGridServicer):
+    def __init__(self, config: Config, node_id: int, compute_enabled: bool = True):
         self.config = config
         self.node_id = node_id
+        self.compute_enabled = compute_enabled
         self.peer = config.peer(node_id)
         self.storage = Storage(config.data_dir / f"node_{node_id}.sqlite3")
         self.client = RpcClient()
@@ -32,6 +34,8 @@ class Node(rpc.PrimeGridServicer):
         self.active_chunk_id: int | None = None
         self.last_seen: dict[int, float] = {node_id: time.monotonic()}
         self.start_lock = asyncio.Lock()
+        self.ready = False
+        self.recovery_task = None
         self.election = Bully(node_id, [p.id for p in config.nodes if p.id != node_id],
             self.send_election, self.announce, self.set_leader, config.failure_after_sec)
 
@@ -49,8 +53,8 @@ class Node(rpc.PrimeGridServicer):
         return pb.Leader(node_id=self.leader_id, endpoint=self.leader_endpoint)
 
     def set_leader(self, node_id: int) -> None:
-        # Recuperação de um job em curso após troca de líder pertence à Fase C.
         self.last_seen[node_id] = time.monotonic()
+        self.leadership_changed(node_id)
 
     def touch(self, node_id: int) -> None:
         self.config.peer(node_id)
@@ -92,7 +96,7 @@ class Node(rpc.PrimeGridServicer):
         return pb.Status(
             code=pb.OK if self.leader_id == self.node_id else pb.NOT_LEADER,
             leader=self.leader_message(), job_id=self.job.job_id if self.job else "",
-            state=self.job.status if self.job else "idle",
+            state="recovering" if self.leader_id == self.node_id and not self.ready else self.job.status if self.job else "idle",
             total_chunks=queue.total_chunks if queue else 0,
             completed_chunks=len(queue.completed) if queue else 0,
             in_progress_chunks=len(queue.assigned) if queue else 0,
@@ -102,6 +106,7 @@ class Node(rpc.PrimeGridServicer):
     async def StartJob(self, request, context):
         if self.leader_id != self.node_id:
             return pb.JobReply(code=pb.NOT_LEADER, leader=self.leader_message())
+        await self.wait_ready()
         try:
             spec = JobSpec(request.start, request.end, request.chunk_size, request.mode)
         except ValueError as exc:
@@ -149,6 +154,10 @@ class Node(rpc.PrimeGridServicer):
                 if status.job_id != job.job_id:
                     await context.abort(grpc.StatusCode.FAILED_PRECONDITION, "há um job ativo diferente")
             self.storage.save_job(job)
+            if job.status == "syncing":
+                self.storage.set_status(job.job_id, "running")
+            elif job.status in ("completed", "failed"):
+                self.storage.set_status(job.job_id, job.status, job.duration_sec)
             self.job = self.storage.get_job(job.job_id)
             self.touch(request.leader_id)
         except (ValueError, TypeError) as exc:
@@ -159,6 +168,8 @@ class Node(rpc.PrimeGridServicer):
     async def RequestTask(self, request, context):
         if self.leader_id != self.node_id:
             return pb.TaskReply(code=pb.NOT_LEADER, leader=self.leader_message())
+        if not self.ready:
+            return pb.TaskReply(code=pb.WAIT)
         if self.job is None or request.job_id != self.job.job_id:
             await context.abort(grpc.StatusCode.NOT_FOUND, "job desconhecido ou obsoleto")
         try:
@@ -169,7 +180,8 @@ class Node(rpc.PrimeGridServicer):
             return pb.TaskReply(code=pb.WAIT)
         if self.queue.done:
             return pb.TaskReply(code=pb.DONE)
-        chunk = self.queue.request(request.worker_id)
+        self.expire_leases()
+        chunk = self.queue.request(request.worker_id, time.monotonic(), self.config.lease_sec)
         if chunk is None:
             return pb.TaskReply(code=pb.WAIT)
         event(self.node_id, "task_assigned", job_id=request.job_id, worker_id=request.worker_id, chunk_id=chunk.chunk_id, start=chunk.start, end=chunk.end)
@@ -178,6 +190,8 @@ class Node(rpc.PrimeGridServicer):
     async def SubmitResult(self, request, context):
         if self.leader_id != self.node_id:
             return pb.Ack(code=pb.NOT_LEADER, leader=self.leader_message())
+        if not self.ready:
+            return pb.Ack(code=pb.WAIT)
         if self.job is None or request.job_id != self.job.job_id or self.queue is None:
             await context.abort(grpc.StatusCode.NOT_FOUND, "job desconhecido ou ainda não iniciado")
         try:
@@ -186,9 +200,9 @@ class Node(rpc.PrimeGridServicer):
                 raise ValueError("modo count não aceita listagens")
             result = SegmentResult(request.chunk_id, request.prime_count,
                 list(request.primes) if self.job.spec.mode == "list" else None)
-            self.queue.validate(request.worker_id, result)
+            self.queue.validate(request.worker_id, result, recovered=True)
             self.storage.save_result(request.job_id, result)
-            inserted = self.queue.accept(request.worker_id, result)
+            inserted = self.queue.accept(request.worker_id, result, recovered=True)
         except ValueError as exc:
             await context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(exc))
         event(self.node_id, "result_accepted", job_id=request.job_id, chunk_id=request.chunk_id, duplicate=not inserted)
@@ -219,6 +233,8 @@ class Node(rpc.PrimeGridServicer):
     async def GetResult(self, request, context):
         if self.leader_id != self.node_id:
             return pb.Result(code=pb.NOT_LEADER, leader=self.leader_message())
+        if not self.ready:
+            return pb.Result(code=pb.WAIT, state="recovering", leader=self.leader_message())
         if self.job is None:
             await context.abort(grpc.StatusCode.NOT_FOUND, "nenhum job submetido")
         if self.queue is None:
@@ -236,27 +252,32 @@ class Node(rpc.PrimeGridServicer):
             prime_count=count, primes=primes, total_chunks=total, completed_chunks=completed,
             duration_sec=self.job.duration_sec if self.job.status == "completed" else max(0, time.perf_counter() - self.started_at) if self.started_at else 0)
 
-    # Heartbeat e GetSnapshot permanecem UNIMPLEMENTED nesta fase; serão
-    # implementados e verificados junto com recuperação de falhas na Fase C.
-
     async def serve(self) -> None:
         server = grpc.aio.server(options=OPTIONS)
         rpc.add_PrimeGridServicer_to_server(self, server)
         if not server.add_insecure_port(f"0.0.0.0:{self.peer.port}"):
             raise ValueError(f"não foi possível abrir a porta {self.peer.port}")
         worker = None
+        monitor = None
         try:
             await server.start()
             event(self.node_id, "node_started", endpoint=self.peer.endpoint)
             self.election.trigger()
-            worker = asyncio.create_task(worker_loop(self))
+            worker = asyncio.create_task(worker_loop(self) if self.compute_enabled else server.wait_for_termination())
+            monitor = asyncio.create_task(self.monitor())
             # Propaga falhas inesperadas do worker em vez de manter um nó inerte.
-            await worker
+            await asyncio.gather(worker, monitor)
         finally:
             if worker is not None:
                 worker.cancel()
                 await asyncio.gather(worker, return_exceptions=True)
             await self.election.close()
+            if monitor is not None:
+                monitor.cancel()
+                await asyncio.gather(monitor, return_exceptions=True)
+            if self.recovery_task is not None:
+                self.recovery_task.cancel()
+                await asyncio.gather(self.recovery_task, return_exceptions=True)
             await server.stop(0)
             await self.client.close()
             self.storage.close()

@@ -1,0 +1,7 @@
+scenario,run,start,end,chunk_size,duration_sec,prime_count,completed_chunks,compute_nodes,server_processes,hardware,failure_events,speedup,job_id,environment,artifacts
+sequential,1,1,100000000,250000,0.5228466999833472,5761455,400,1,0,ID1: i5-1235U/8GB/W11; ID2: i7-1355U/16GB/W11; rede: Wifi,0,1,,LAN,metrics\lan_2_artifacts_81325ccf
+sequential,2,1,100000000,250000,0.4467317999806255,5761455,400,1,0,ID1: i5-1235U/8GB/W11; ID2: i7-1355U/16GB/W11; rede: Wifi,0,1,,LAN,metrics\lan_2_artifacts_81325ccf
+sequential,3,1,100000000,250000,0.5206124999676831,5761455,400,1,0,ID1: i5-1235U/8GB/W11; ID2: i7-1355U/16GB/W11; rede: Wifi,0,1,,LAN,metrics\lan_2_artifacts_81325ccf
+distributed,1,1,100000000,250000,20.493993699958082,5761455,400,2,2,ID1: i5-1235U/8GB/W11; ID2: i7-1355U/16GB/W11; rede: Wifi,see_node_logs,0.025512191895736586,7e18071e-ced4-43e7-9c70-9f347eae9f93,LAN,metrics\lan_2_artifacts_81325ccf
+distributed,2,1,100000000,250000,17.486937500012573,5761455,400,2,2,ID1: i5-1235U/8GB/W11; ID2: i7-1355U/16GB/W11; rede: Wifi,see_node_logs,0.02554660013969309,f87cc96c-5fa5-44e7-9c98-777b38aaaa0f,LAN,metrics\lan_2_artifacts_81325ccf
+distributed,3,1,100000000,250000,18.762857499998063,5761455,400,2,2,ID1: i5-1235U/8GB/W11; ID2: i7-1355U/16GB/W11; rede: Wifi,see_node_logs,0.02774697297401192,50462cdc-a7ec-4faf-a86f-9a8838abfdfc,LAN,metrics\lan_2_artifacts_81325ccf

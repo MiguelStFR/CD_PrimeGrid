@@ -26,10 +26,26 @@ class Storage:
                 primes_blob BLOB NULL,
                 PRIMARY KEY(job_id, chunk_id)
             );
+            CREATE TABLE IF NOT EXISTS deliveries (
+                job_id TEXT NOT NULL, chunk_id INTEGER NOT NULL, leader_id INTEGER NOT NULL,
+                PRIMARY KEY(job_id, chunk_id)
+            );
         """)
 
     def close(self) -> None:
         self.db.close()
+
+    def acknowledge(self, job_id: str, chunk_id: int, leader_id: int) -> None:
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO deliveries VALUES (?, ?, ?)", (job_id, chunk_id, leader_id))
+
+    def unconfirmed(self, job_id: str, leader_id: int) -> list[SegmentResult]:
+        return [self._result(row) for row in self.db.execute('''
+            SELECT r.chunk_id, r.prime_count, r.primes_blob FROM results r
+            LEFT JOIN deliveries d ON r.job_id = d.job_id AND r.chunk_id = d.chunk_id
+            WHERE r.job_id = ? AND (d.leader_id IS NULL OR d.leader_id != ?)
+            ORDER BY r.chunk_id
+        ''', (job_id, leader_id))]
 
     def save_job(self, job: JobRecord) -> None:
         existing = self.get_job(job.job_id)

@@ -23,6 +23,7 @@ def parser() -> argparse.ArgumentParser:
     node = sub.add_parser("node", help="inicia um nó coordenador/trabalhador")
     node.add_argument("--config", required=True, help="arquivo JSON com peers estáticos")
     node.add_argument("--id", type=int, required=True, help="ID deste computador na configuração")
+    node.add_argument("--coordinator-only", action="store_true", help="somente coordenação/réplica, para benchmark com um executor")
     submit = sub.add_parser("submit", help="submete um job ao líder, com redirecionamento")
     submit.add_argument("--start", type=int, required=True, help="início inclusivo, >= 0")
     submit.add_argument("--end", type=int, required=True, help="fim inclusivo, <= 10**12")
@@ -33,13 +34,25 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--csv", type=Path, help="exporta primos ordenados de um job list concluído")
     for command in (submit, status, result):
         command.add_argument("--node", required=True, help="host:porta de qualquer nó do cluster")
+    bench = sub.add_parser("benchmark", help="mede baseline e cenários locais de 1, 2 e 3 executores")
+    bench.add_argument("--start", type=int, required=True)
+    bench.add_argument("--end", type=int, required=True)
+    bench.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
+    bench.add_argument("--runs", type=int, default=3, help="repetições por cenário, mínimo 3")
+    bench.add_argument("--csv", type=Path, default=Path("metrics.csv"))
+    bench.add_argument("--node", action="append", help="endpoint LAN; repetir para cada nó participante (substitui cenários locais)")
+    bench.add_argument("--hardware", help="descrição do hardware de cada computador nos testes LAN")
+    bench.add_argument("--timeout", type=float, default=600, help="limite por job em segundos")
     return cli
 
 
 async def execute(args) -> dict | None:
+    if args.command == "benchmark":
+        from primegrid.benchmark import benchmark
+        return await benchmark(args)
     if args.command == "node":
         logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-        await Node(load_config(args.config), args.id).serve()
+        await Node(load_config(args.config), args.id, not args.coordinator_only).serve()
         return None
     client = RpcClient()
     try:

@@ -1,0 +1,40 @@
+{"time": "2026-11-28T22:04:28.076368+00:00", "node_id": 2, "event": "node_started", "endpoint": "127.0.0.1:50938"}
+{"time": "2026-11-28T22:04:28.077808+00:00", "node_id": 2, "event": "election_started"}
+{"time": "2026-11-28T22:04:28.078197+00:00", "node_id": 2, "event": "coordinator", "leader_id": 2}
+{"time": "2026-11-28T22:04:28.078467+00:00", "node_id": 2, "event": "recovery_started"}
+{"time": "2026-11-28T22:04:28.096497+00:00", "node_id": 2, "event": "election_ack", "candidate": 1}
+{"time": "2026-11-28T22:04:28.097004+00:00", "node_id": 2, "event": "election_started"}
+{"time": "2026-11-28T22:04:28.097182+00:00", "node_id": 2, "event": "coordinator", "leader_id": 2}
+{"time": "2026-11-28T22:04:28.475427+00:00", "node_id": 2, "event": "job_sync_started", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed"}
+{"time": "2026-11-28T22:04:28.514271+00:00", "node_id": 2, "event": "job_started", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "total_chunks": 4}
+{"time": "2026-11-28T22:04:28.524684+00:00", "node_id": 2, "event": "task_assigned", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "worker_id": 1, "chunk_id": 0, "start": 1, "end": 250000}
+{"time": "2026-11-28T22:04:29.181013+00:00", "node_id": 2, "event": "result_accepted", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "chunk_id": 0, "duplicate": false}
+{"time": "2026-11-28T22:04:29.189023+00:00", "node_id": 2, "event": "task_assigned", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "worker_id": 1, "chunk_id": 1, "start": 250001, "end": 500000}
+{"time": "2026-11-28T22:04:29.204144+00:00", "node_id": 2, "event": "result_accepted", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "chunk_id": 1, "duplicate": false}
+{"time": "2026-11-28T22:04:29.213293+00:00", "node_id": 2, "event": "task_assigned", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "worker_id": 1, "chunk_id": 2, "start": 500001, "end": 750000}
+{"time": "2026-11-28T22:04:29.229424+00:00", "node_id": 2, "event": "result_accepted", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "chunk_id": 2, "duplicate": false}
+{"time": "2026-11-28T22:04:29.237661+00:00", "node_id": 2, "event": "task_assigned", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "worker_id": 1, "chunk_id": 3, "start": 750001, "end": 1000000}
+{"time": "2026-11-28T22:04:29.254425+00:00", "node_id": 2, "event": "result_accepted", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "chunk_id": 3, "duplicate": false}
+{"time": "2026-11-28T22:04:29.260796+00:00", "node_id": 2, "event": "job_completed", "job_id": "262ac0eb-3326-49f3-9ce7-bb23bac9a1ed", "prime_count": 78498, "duration_sec": 0.7503065000055358}
+{"time": "2026-11-28T22:04:29.306710+00:00", "node_id": 2, "event": "job_sync_started", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf"}
+{"time": "2026-11-28T22:04:29.327951+00:00", "node_id": 2, "event": "job_started", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "total_chunks": 4}
+{"time": "2026-11-28T22:04:29.380782+00:00", "node_id": 2, "event": "task_assigned", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "worker_id": 1, "chunk_id": 0, "start": 1, "end": 250000}
+{"time": "2026-11-28T22:04:29.399186+00:00", "node_id": 2, "event": "result_accepted", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "chunk_id": 0, "duplicate": false}
+{"time": "2026-11-28T22:04:29.407348+00:00", "node_id": 2, "event": "task_assigned", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "worker_id": 1, "chunk_id": 1, "start": 250001, "end": 500000}
+{"time": "2026-11-28T22:04:29.422158+00:00", "node_id": 2, "event": "result_accepted", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "chunk_id": 1, "duplicate": false}
+{"time": "2026-11-28T22:04:29.430564+00:00", "node_id": 2, "event": "task_assigned", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "worker_id": 1, "chunk_id": 2, "start": 500001, "end": 750000}
+{"time": "2026-11-28T22:04:29.445611+00:00", "node_id": 2, "event": "result_accepted", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "chunk_id": 2, "duplicate": false}
+{"time": "2026-11-28T22:04:29.455869+00:00", "node_id": 2, "event": "task_assigned", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "worker_id": 1, "chunk_id": 3, "start": 750001, "end": 1000000}
+{"time": "2026-11-28T22:04:29.476119+00:00", "node_id": 2, "event": "result_accepted", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "chunk_id": 3, "duplicate": false}
+{"time": "2026-11-28T22:04:29.481980+00:00", "node_id": 2, "event": "job_completed", "job_id": "6cac4acc-8700-48ec-a898-771c9ea582cf", "prime_count": 78498, "duration_sec": 0.15449610000359826}
+{"time": "2026-11-28T22:04:29.532479+00:00", "node_id": 2, "event": "job_sync_started", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d"}
+{"time": "2026-11-28T22:04:29.554918+00:00", "node_id": 2, "event": "job_started", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "total_chunks": 4}
+{"time": "2026-11-28T22:04:29.599839+00:00", "node_id": 2, "event": "task_assigned", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "worker_id": 1, "chunk_id": 0, "start": 1, "end": 250000}
+{"time": "2026-11-28T22:04:29.621419+00:00", "node_id": 2, "event": "result_accepted", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "chunk_id": 0, "duplicate": false}
+{"time": "2026-11-28T22:04:29.631906+00:00", "node_id": 2, "event": "task_assigned", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "worker_id": 1, "chunk_id": 1, "start": 250001, "end": 500000}
+{"time": "2026-11-28T22:04:29.653097+00:00", "node_id": 2, "event": "result_accepted", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "chunk_id": 1, "duplicate": false}
+{"time": "2026-11-28T22:04:29.662540+00:00", "node_id": 2, "event": "task_assigned", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "worker_id": 1, "chunk_id": 2, "start": 500001, "end": 750000}
+{"time": "2026-11-28T22:04:29.680416+00:00", "node_id": 2, "event": "result_accepted", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "chunk_id": 2, "duplicate": false}
+{"time": "2026-11-28T22:04:29.689887+00:00", "node_id": 2, "event": "task_assigned", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "worker_id": 1, "chunk_id": 3, "start": 750001, "end": 1000000}
+{"time": "2026-11-28T22:04:29.707215+00:00", "node_id": 2, "event": "result_accepted", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "chunk_id": 3, "duplicate": false}
+{"time": "2026-11-28T22:04:29.714283+00:00", "node_id": 2, "event": "job_completed", "job_id": "77db2682-3d89-4419-b145-4c1f3cc36b8d", "prime_count": 78498, "duration_sec": 0.15927899998496287}
